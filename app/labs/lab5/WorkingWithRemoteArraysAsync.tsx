@@ -4,14 +4,21 @@ import * as client from "./client";
 import { FaTrash, FaPlusCircle, FaPencilAlt } from "react-icons/fa";
 import { TiDelete } from "react-icons/ti";
 
+type Todo = {
+        id: number;
+        title: string;
+        completed: boolean;
+        editing: boolean;
+    };
+
 export default function WorkingWithRemoteArraysAsync() {
-    const [todos, setTodos] = useState([{ id: 0, title: "", completed: false, editing: false }]);
+    const [todos, setTodos] = useState<Todo[]>([]);
 
     const fetchTodos = async () => {
         setTodos(await client.fetchTodos());
     };
 
-    const removeTodo = async (todo) => {
+    const removeTodo = async (todo: Todo) => {
         setTodos(await client.removeTodo(todo));
     };
 
@@ -27,20 +34,20 @@ export default function WorkingWithRemoteArraysAsync() {
         setTodos([...todos, newTodo]);
     };
 
-    const editTodo = (todo) => {
+    const editTodo = (todo: Todo) => {
         setTodos(todos.map((t) => (t.id === todo.id ? { ...todo, editing: true } : t)));
     };
-    const updateTodo = async (todo) => {
+    const updateTodo = async (todo: Todo) => {
         await client.updateTodo(todo);
         setTodos(todos.map((t) => (t.id === todo.id ? todo : t)));
     };
 
     const [errorMessage, setErrorMessage] = useState(null);
-    const deleteTodo = async (todo) => {
+    const deleteTodo = async (todo: Todo) => {
         try {
             await client.deleteTodo(todo);
             setTodos(todos.filter((t) => t.id !== todo.id));
-        } catch (error) {
+        } catch (error: any) {
             setErrorMessage(error.response.data.message);
         }
     };
