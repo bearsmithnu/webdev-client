@@ -1,18 +1,21 @@
 "use client";
 import { FaUserCircle } from "react-icons/fa";
-import * as db from "../../../../database";
-import { useEnrollmentStore } from "../../../../store/enrollmentsStore";
 import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import * as client from "../../../client";
 
 export default function PeopleTable() {
   const { cid } = useParams();
-  const { users } = db;
-  const enrollments = useEnrollmentStore((state) => state.enrollments);
-  const enrolled = users.filter((usr) =>
-    enrollments.some(
-      (enrollment) => enrollment.user === usr._id && enrollment.course === cid,
-    ),
-  );
+
+  const [enrolled, setEnrolled] = useState<client.User[]>([]);
+
+  const getEnrolled = async () => {
+    const people = await client.findEnrollmentsInCourse(cid + "");
+    setEnrolled(people);
+  }
+
+  useEffect(() => {getEnrolled();}, []);
+
   return (
     <div id="wd-people-table" className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">

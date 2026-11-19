@@ -25,44 +25,44 @@ export type Course = typeof emptyCourse;
 
 
 export type Lesson = {
-    _id: string;
-    name: string;
-    description: string;
-    module: string;
+  _id: string;
+  name: string;
+  description: string;
+  module: string;
 };
 
 export type CourseModule = {
-    _id: string;
-    name: string;
-    description: string;
-    course: string;
-    lessons?: Lesson[];
-    editing?: boolean;
+  _id: string;
+  name: string;
+  description: string;
+  course: string;
+  lessons?: Lesson[];
+  editing?: boolean;
 };
 
 type ModulesStore = {
-    modules: CourseModule[];
-    setModules: (modules: CourseModule[]) => void;
-    addModule: (module: CourseModule) => void;
-    deleteModule: (moduleId: string) => void;
-    updateModule: (module: CourseModule) => void;
+  modules: CourseModule[];
+  setModules: (modules: CourseModule[]) => void;
+  addModule: (module: CourseModule) => void;
+  deleteModule: (moduleId: string) => void;
+  updateModule: (module: CourseModule) => void;
 };
 
 export const useModulesStore = create<ModulesStore>((set) => ({
-    modules: [],
-    setModules: (modules) => set({ modules }),
-    addModule: (module) =>
-        set((state) => ({
-            modules: [...state.modules, module],
-        })),
-    deleteModule: (moduleId) =>
-        set((state) => ({
-            modules: state.modules.filter((m) => m._id !== moduleId),
-        })),
-    updateModule: (module) =>
-        set((state) => ({
-            modules: state.modules.map((m) => (m._id === module._id ? module : m)),
-        })),
+  modules: [],
+  setModules: (modules) => set({ modules }),
+  addModule: (module) =>
+    set((state) => ({
+      modules: [...state.modules, module],
+    })),
+  deleteModule: (moduleId) =>
+    set((state) => ({
+      modules: state.modules.filter((m) => m._id !== moduleId),
+    })),
+  updateModule: (module) =>
+    set((state) => ({
+      modules: state.modules.map((m) => (m._id === module._id ? module : m)),
+    })),
 }));
 
 export const emptyAssignment = {
@@ -76,6 +76,20 @@ export const emptyAssignment = {
 };
 
 export type Assignment = typeof emptyAssignment;
+
+export type User = {
+  _id: string,
+  username: string,
+  password: string,
+  firstName: string,
+  lastName: string,
+  email: string,
+  role: string,
+  loginId: string,
+  section: string,
+  lastActivity: string,
+  totalActivity: string,
+};
 
 
 export const fetchAllCourses = async () => {
@@ -112,12 +126,12 @@ export const findModulesForCourse = async (courseId: string) => {
 };
 
 export const createModuleForCourse = async (courseId: string, module: unknown) => {
-  const {data} = await axiosWithCredentials.post(`${COURSES_API}/${courseId}/modules`, module);
+  const { data } = await axiosWithCredentials.post(`${COURSES_API}/${courseId}/modules`, module);
   return data;
 };
 
 export const deleteModule = async (moduleId: string) => {
-  const {data} = await axiosWithCredentials.delete(`${MODULES_API}/${moduleId}`);
+  const { data } = await axiosWithCredentials.delete(`${MODULES_API}/${moduleId}`);
   return data;
 };
 
@@ -164,3 +178,7 @@ export const findAssignmentById = async (assignmentId: string) => {
   return data;
 };
 
+export const findEnrollmentsInCourse = async (courseId: string) => {
+  const { data } = await axiosWithCredentials.get(`${COURSES_API}/${courseId}/people`);
+  return data;
+}
