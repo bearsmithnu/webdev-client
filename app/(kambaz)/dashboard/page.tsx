@@ -1,33 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CourseCard from "./CourseCard";
-import {
-  emptyCourse,
-  useCoursesStore,
-  type Course,
-} from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
-import { useEnrollmentStore } from "../store/enrollmentsStore";
+import * as client from "../courses/client";
+
 
 export default function Dashboard() {
   const { currentUser } = useAccountContext();
 
-  const courses = useCoursesStore((state) => state.courses);
-  const enrollments = useEnrollmentStore((state) => state.enrollments);
-  const myCourses = courses.filter((c) =>
-    enrollments.some(
-      (enrollment) =>
-        enrollment.user === currentUser?._id && enrollment.course === c._id,
-    ),
-  );
+  const [courses, setAllCourses] = useState<client.Course[]>([]);
+  const [myCourses, setMyCourses] = useState<client.Course[]>([]);
 
-  const addCourse = useCoursesStore((state) => state.addCourse);
-  const updateCourse = useCoursesStore((state) => state.updateCourse);
-  const [editCourse, setEditCourse] = useState<Course>(emptyCourse);
+  const fetchCourses = async () => {
+    try {
+      const coursesData = await client.fetchAllCourses();
+      setAllCourses(coursesData);
+    } catch {
+      setAllCourses([]);
+    }
 
+    try {
+      const myCoursesData = await client.findMyCourses();
+      setMyCourses(myCoursesData);
+    } catch {
+      setMyCourses([]);
+    }
+  };
+
+  useEffect(() => { fetchCourses(); }, [currentUser]);
+
+  const [editCourse, setEditCourse] = useState<client.Course>(client.emptyCourse);
   const [seeAllCourses, toggleAllCourses] = useState(false);
   const visibleCourses = currentUser && !seeAllCourses ? myCourses : courses;
+
+  const onAddCourse = async () => {
+    try {
+      await client.createCourse(editCourse);
+      fetchCourses();
+    } catch {};
+  };
+
+  const onUpdateCourse = async () => {
+    try {
+      await client.updateCourse(editCourse);
+      fetchCourses();
+    } catch {};
+  };
+
 
   return (
     <div id="wd-dashboard">
@@ -49,7 +69,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={() => addCourse(editCourse)}
+          onClick={onAddCourse}
         >
           Add
         </button>
@@ -57,7 +77,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(editCourse)}
+          onClick={onUpdateCourse}
         >
           Update
         </button>
@@ -108,7 +128,9 @@ export default function Dashboard() {
           <CourseCard
             key={c._id}
             course={c}
+            startEnrolled={myCourses.some((course) => course._id === c._id)}
             onEdit={() => setEditCourse(c)}
+            refresh={fetchCourses}
           />
         ))}
       </div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -13,10 +13,17 @@ export default function CoursesLayout({
   children: ReactNode;
 }>) {
   const { cid } = useParams();
-  const courseId = typeof cid === "string" ? cid : "";
-  const courses = useCoursesStore((state) => state.courses);
-  const course = courses.find((c) => c._id === courseId);
+
+  const [course, setCourse] = useState<client.Course>();
+  const getCourse = async () => {
+    const courses = await client.fetchAllCourses();
+    setCourse(courses.find((c: client.Course) => c._id === cid + ""));
+  }
   const [showCourseNav, setShowCourseNav] = useState(true);
+
+  useEffect(() => {
+    getCourse();
+  }, []);
 
   return (
     <div id="wd-courses">
@@ -33,7 +40,7 @@ export default function CoursesLayout({
       <div className="flex gap-4">
         {showCourseNav ? (
           <div className="hidden w-[140px] shrink-0 md:block">
-            <CourseNavigation cid={courseId} />
+            <CourseNavigation cid={cid + ""} />
           </div>
         ) : null}
         <div className="min-w-0 flex-1">{children}</div>

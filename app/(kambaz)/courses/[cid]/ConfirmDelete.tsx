@@ -2,11 +2,11 @@
 
 export default function ConfirmDeleteAssignment({
   close,
-  deleteAssn,
+  onDelete,
   title,
 }: {
   close: () => void;
-  deleteAssn: () => void;
+  onDelete: () => void;
   title: string;
 }) {
   return (
@@ -36,7 +36,7 @@ export default function ConfirmDeleteAssignment({
           <button
             type="button"
             onClick={() => {
-              deleteAssn();
+              onDelete();
               close();
             }}
             className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"

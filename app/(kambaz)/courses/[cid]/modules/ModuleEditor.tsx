@@ -1,16 +1,18 @@
+import { useParams } from "next/navigation";
+import { useState } from "react";
+
 export default function ModuleEditor({
   show,
   handleClose,
-  moduleName,
-  setModuleName,
   addModule,
 }: {
   show: boolean;
   handleClose: () => void;
-  moduleName: string;
-  setModuleName: (name: string) => void;
-  addModule: () => void;
+  addModule: (module: { course: string; name: string }) => void;
 }) {
+  const { cid } = useParams();
+  const [moduleName, setModuleName] = useState("");
+
   if (!show) return null;
   return (
     <div
@@ -50,7 +52,7 @@ export default function ModuleEditor({
           <button
             type="button"
             onClick={() => {
-              addModule();
+              addModule({name: moduleName, course: cid + ""});
               handleClose();
             }}
             className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"

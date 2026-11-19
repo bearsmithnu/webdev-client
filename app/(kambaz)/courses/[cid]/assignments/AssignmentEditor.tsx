@@ -1,41 +1,26 @@
 import Link from "next/link";
 import { useState } from "react";
+import * as client from "../../client";
 import { useParams } from "next/navigation";
-import { useAssignmentsStore } from "../../../store/assignmentsStore";
 
 export default function AssignmentEditor({
-  id = "1",
-  closeEditor,
-  returnLink
+  startingAssn,
+  onClose
 }: {
-  id?: string;
-  closeEditor?: () => void;
-  returnLink: string
+  startingAssn?: client.Assignment;
+  onClose: () => void;
 }) {
   const { cid } = useParams();
-  const assignment = useAssignmentsStore((state) => state.assignments).find(
-    (assn) => assn?._id === id,
-  );
 
-  const updateAssignment = useAssignmentsStore(
-    (state) => state.updateAssignment,
-  );
-  const addAssignment = useAssignmentsStore((state) => state.addAssignment);
+  const [workingAssn, setWorkingAssn] = useState(startingAssn ?? client.emptyAssignment);
 
-  const [assnTitle, setTitle] = useState(assignment?.title ?? "");
-  const [assnDesc, setDesc] = useState(assignment?.description ?? "");
-  const [assnPoints, setPoints] = useState(assignment?.points ?? 100);
-  const [assnDue, setDue] = useState(assignment?.due ?? "");
-  const [assnFrom, setFrom] = useState(assignment?.available ?? "");
-
-  const workingAssn = {
-    _id: assignment?._id ?? "1",
-    title: assnTitle,
-    course: assignment?.course ?? cid + "",
-    description: assnDesc,
-    points: assnPoints,
-    due: assnDue,
-    available: assnFrom,
+  const submit = async () => {
+    if (startingAssn) {
+      await client.updateAssignment(workingAssn);
+    }
+    else {
+      await client.createAssignmentForCourse(cid + "", workingAssn);
+    }
   };
 
   return (
@@ -45,17 +30,17 @@ export default function AssignmentEditor({
           <label htmlFor="wd-name">Assignment Name</label>
           <input
             id="wd-name"
-            value={assnTitle}
+            value={workingAssn.title}
             className="rounded border border-gray-300 text-md font-light py-3 px-2 inset-shadow-xs"
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => setWorkingAssn({ ...workingAssn, title: e.target.value })}
           />
-          <span>Assignment id: {assignment?._id}</span>
+          <span>Assignment id: {startingAssn?._id}</span>
         </div>
         <textarea
           id="wd-description"
-          value={assnDesc}
+          value={workingAssn.description}
           className="text-md font-light py-3 px-2 rounded border border-gray-300 inset-shadow-xs h-30"
-          onChange={(e) => setDesc(e.target.value)}
+          onChange={(e) => setWorkingAssn({ ...workingAssn, description: e.target.value })}
         />
         <div className="grid grid-cols-2 gap-4 justify-end">
           <label htmlFor="wd-points" className="flex justify-end">
@@ -65,8 +50,8 @@ export default function AssignmentEditor({
             type="number"
             id="wd-points"
             className="text-md font-light py-3 px-2 rounded border border-gray-300"
-            value={assnPoints}
-            onChange={(e) => setPoints(e.target.valueAsNumber)}
+            value={workingAssn.points}
+            onChange={(e) => setWorkingAssn({ ...workingAssn, points: e.target.valueAsNumber })}
           />
           <label htmlFor="wd-group" className="flex justify-end">
             Assignment Group
@@ -186,9 +171,9 @@ export default function AssignmentEditor({
             <input
               type="date"
               id="wd-due-date"
-              value={assnDue}
+              value={workingAssn.due}
               className="text-md font-light py-3 px-2 rounded border border-gray-300"
-              onChange={(e) => setDue(e.target.value)}
+              onChange={(e) => setWorkingAssn({ ...workingAssn, due: e.target.value })}
             />
             <br />
 
@@ -201,9 +186,9 @@ export default function AssignmentEditor({
                 <input
                   type="date"
                   id="wd-available-from"
-                  value={assnFrom}
+                  value={workingAssn.available}
                   className="text-md font-light py-3 px-2 rounded border border-gray-300"
-                  onChange={(e) => setFrom(e.target.value)}
+                  onChange={(e) => setWorkingAssn({ ...workingAssn, available: e.target.value })}
                 />
               </div>
 
@@ -234,30 +219,25 @@ export default function AssignmentEditor({
 
       <hr />
       <div className="flex justify-end gap-2">
-        <Link href={returnLink}>
           <button
             type="button"
             id="wd-cancel"
             className="rounded border border-gray-300 px-3 py-1.5 text-sm"
-            onClick={() => closeEditor?.()}
+            onClick={onClose}
           >
             Cancel
-          </button>
-        </Link>{" "}
-        <Link href={returnLink}>
+          </button>{" "}
           <button
             type="button"
             id="wd-save"
             className="rounded border border-gray-300 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
             onClick={() => {
-              if (assignment) updateAssignment(workingAssn);
-              else addAssignment(workingAssn);
-              closeEditor?.();
+              submit();
+              onClose();
             }}
           >
             Save
           </button>
-        </Link>
       </div>
     </>
   );

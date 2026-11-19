@@ -1,28 +1,53 @@
 import Link from "next/link";
 import Image from "next/image";
-import { useCoursesStore, type Course } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
-import { useEnrollmentStore } from "../store/enrollmentsStore";
 import { useState } from "react";
+import { type Course } from "../courses/client";
+import * as client from "../courses/client";
 
 export default function CourseCard({
   course,
+  startEnrolled,
   onEdit,
+  refresh
 }: {
   course: Course;
+  startEnrolled: boolean;
   onEdit: () => void;
+  refresh: () => void;
 }) {
   const { currentUser } = useAccountContext();
 
-  const enrollments = useEnrollmentStore((state) => state.enrollments);
-  const [enrolled, setEnrolled] = useState(currentUser
-    ? enrollments.some((e) => e.course === course._id && e.user === currentUser._id)
-    : false); 
+  const [enrolled, setEnrolled] = useState(startEnrolled); 
     
-  const enroll = useEnrollmentStore((state) => state.enroll);
-  const unenroll = useEnrollmentStore((state) => state.unenroll);
+  
+  const onDelete = async () => {
+    try {
+      await client.deleteCourse(course._id);
+      refresh();
+    } catch {};
+  };
 
-  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
+  const onEnroll = async () => {
+    if (!currentUser) {
+      return;
+    }
+    try {
+      await client.enrollIntoCourse(currentUser._id, course._id);
+      refresh();
+    } catch {};
+  };
+
+  const onUnenroll = async () => {
+    if (!currentUser) {
+      return;
+    }
+    try {
+      await client.unenrollFromCourse(currentUser._id, course._id);
+      refresh();
+    } catch {};
+  };
+
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
       <Link
@@ -66,7 +91,7 @@ export default function CourseCard({
             className="ms-1 inline-flex items-center justify-center rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
             onClick={(event) => {
               event.preventDefault();
-              deleteCourse(course._id);
+              onDelete();
             }}
           >
             Delete
@@ -81,10 +106,10 @@ export default function CourseCard({
               event.preventDefault();
               if (currentUser) {
                 if (enrolled) {
-                  unenroll({ userId: currentUser._id, cid: course._id });
+                  onUnenroll();
                 }
                 else {
-                  enroll({ userId: currentUser._id, cid: course._id });
+                  onEnroll();
                 };
                 setEnrolled(!enrolled);
               }
