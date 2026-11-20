@@ -49,7 +49,19 @@ const LINKS = [
   {
     href: "https://github.com/bearsmithnu/webdev-client",
     id: "wd-github",
-    label: "Github",
+    label: "Client Github",
+    match: () => false,
+  },
+  {
+    href: "https://github.com/bearsmithnu/webdev-server",
+    id: "wd-server",
+    label: "Server Github",
+    match: () => false,
+  },
+  {
+    href: "https://webdev-server-ahja.onrender.com/",
+    id: "wd-render",
+    label: "HTTP server",
     match: () => false,
   },
   {
