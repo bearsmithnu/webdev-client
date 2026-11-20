@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAccountContext, type User } from "../AccountContext";
+import { useAccountContext } from "../AccountContext";
+import type { User } from "../../courses/client";
 import * as client from "../client";
 
 export default function Profile() {

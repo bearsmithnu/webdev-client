@@ -1,5 +1,5 @@
 import axios from "axios";
-import type { User } from "./AccountContext";
+import type { User } from "../courses/client";
 
 export const axiosWithCredentials = axios.create({ withCredentials: true });
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
