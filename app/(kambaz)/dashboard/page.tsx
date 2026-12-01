@@ -34,6 +34,10 @@ export default function Dashboard() {
   const [seeAllCourses, toggleAllCourses] = useState(false);
   const visibleCourses = currentUser && !seeAllCourses ? myCourses : courses;
 
+  const makeEditingCourse = async (courseId: string) => {
+    setEditCourse(await client.findCourseById(courseId));
+  }
+
   const onAddCourse = async () => {
     try {
       await client.createCourse(editCourse);
@@ -129,7 +133,7 @@ export default function Dashboard() {
             key={c._id}
             course={c}
             startEnrolled={myCourses.some((course) => course._id === c._id)}
-            onEdit={() => setEditCourse(c)}
+            onEdit={() => makeEditingCourse(c._id)}
             refresh={fetchCourses}
           />
         ))}

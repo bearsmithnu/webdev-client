@@ -15,9 +15,9 @@ export default function CoursesLayout({
   const { cid } = useParams();
 
   const [course, setCourse] = useState<client.Course>();
+  
   const getCourse = async () => {
-    const courses = await client.fetchAllCourses();
-    setCourse(courses.find((c: client.Course) => c._id === cid + ""));
+    setCourse(await client.findCourseById(cid + ""));
   }
   const [showCourseNav, setShowCourseNav] = useState(true);
 

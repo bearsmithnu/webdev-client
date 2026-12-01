@@ -21,6 +21,7 @@ export default function AssignmentEditor({
     else {
       await client.createAssignmentForCourse(cid + "", workingAssn);
     }
+    onClose();
   };
 
   return (
@@ -233,7 +234,6 @@ export default function AssignmentEditor({
             className="rounded border border-gray-300 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
             onClick={() => {
               submit();
-              onClose();
             }}
           >
             Save

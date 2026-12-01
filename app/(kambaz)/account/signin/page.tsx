@@ -41,6 +41,7 @@ export default function Signin() {
         onChange={(e) =>
           setCredentials({ ...credentials, password: e.target.value })
         }
+        onKeyDown={(e) => e.key === "Enter" && signin()}
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <input

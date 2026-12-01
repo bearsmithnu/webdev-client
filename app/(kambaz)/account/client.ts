@@ -2,8 +2,7 @@ import axios from "axios";
 import type { User } from "../courses/client";
 
 export const axiosWithCredentials = axios.create({ withCredentials: true });
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
-const USERS_API = `${HTTP_SERVER}/api/users`;
+const USERS_API = `${process.env.NEXT_PUBLIC_HTTP_SERVER}/api/users`;
 
 export const signin = async (credentials: { username: string; password: string }) => {
   const response = await axiosWithCredentials.post(`${USERS_API}/signin`, credentials);
@@ -27,5 +26,35 @@ export const profile = async () => {
 
 export const signout = async () => {
   const response = await axiosWithCredentials.post(`${USERS_API}/signout`);
+  return response.data;
+};
+
+export const findAllUsers = async () => {
+  const response = await axiosWithCredentials.get(USERS_API);
+  return response.data;
+};
+
+export const findUsersByRole = async (role: string) => {
+  const { data } = await axiosWithCredentials.get(`${USERS_API}?role=${role}`);
+  return data;
+}
+
+export const findUsersByPartialName = async (name: string) => {
+  const { data } = await axiosWithCredentials.get(`${USERS_API}?name=${name}`);
+  return data;
+}
+
+export const findUserById = async (id: string) => {
+  const response = await axios.get(`${USERS_API}/${id}`);
+  return response.data;
+};
+
+export const deleteUser = async (userId: string) => {
+  const response = await axios.delete(`${USERS_API}/${userId}`);
+  return response.data;
+};
+
+export const createUser = async (user: any) => {
+  const response = await axios.post(`${USERS_API}`, user);
   return response.data;
 };

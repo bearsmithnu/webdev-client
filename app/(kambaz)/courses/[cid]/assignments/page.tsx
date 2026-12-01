@@ -23,7 +23,7 @@ export default function AssignmentsPage() {
     <>
       <div className={addingNew ? "block" : "hidden"}>
         <AssignmentEditor
-          onClose={() => setAddingNew(false)}
+          onClose={() => {setAddingNew(false); refresh();}}
         />
       </div>
       <div id="wd-assignments" className={addingNew ? "hidden" : "block"}>
@@ -47,7 +47,7 @@ export default function AssignmentsPage() {
             <button
               id="wd-add-assignment"
               type="button"
-              className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+              className="inline-flex items-center gap-1 border rounded bg-red-600 hover:bg-red-700 px-3 py-1.5 text-sm font-medium text-white"
               onClick={() => setAddingNew(true)}
             >
               <FaPlus /> Assignment

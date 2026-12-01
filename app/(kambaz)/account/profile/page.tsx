@@ -27,6 +27,7 @@ export default function Profile() {
     if (!profile) return;
     const newUser = await client.updateUser(profile);
     setCurrentUser(newUser);
+    setProfile(currentUser);
   };
 
   if (!profile) return null;

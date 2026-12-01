@@ -102,6 +102,11 @@ export const findMyCourses = async () => {
   return data;
 };
 
+export const findCourseById = async (courseId: string) => {
+  const { data } = await axiosWithCredentials.get(`${COURSES_API}/${courseId}`);
+  return data;
+}
+
 export const createCourse = async (course: unknown) => {
   const { data } = await axiosWithCredentials.post(
     `${USERS_API}/current/courses`,
@@ -142,12 +147,12 @@ export const updateModule = async (module: CourseModule) => {
 
 export const enrollIntoCourse = async (userId: string, courseId: string) => {
   const { status } = await axiosWithCredentials.put(`${USERS_API}/${userId}/courses/${courseId}`);
-  return status === 201;
+  return status;
 };
 
 export const unenrollFromCourse = async (userId: string, courseId: string) => {
   const { status } = await axiosWithCredentials.delete(`${USERS_API}/${userId}/courses/${courseId}`);
-  return status === 204;
+  return status;
 };
 
 export const findAssignmentsForCourse = async (courseId: string) => {

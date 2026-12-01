@@ -14,7 +14,6 @@ export default function Modules() {
 
   const fetchModules = async () => {
     try {
-      console.log(cid + "");
       setModules(await client.findModulesForCourse(cid + ""));
     } catch {
       setModules([]);

@@ -41,6 +41,21 @@ export default function AccountNavigation() {
           <br />
         </span>
       ))}
+      {currentUser?.role === "ADMIN" && (
+        <>
+          <Link
+            href="/account/users"
+            className={
+              pathname.endsWith("users")
+                ? "list-group-item active border-0 text-black"
+                : "list-group-item border-0 text-red-600"
+            }
+          >
+            Users
+          </Link>
+          <br />
+        </>
+      )}
     </div>
   );
 }
