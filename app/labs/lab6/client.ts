@@ -1,5 +1,11 @@
 import axios from "axios";
-const TODOS_API = `${process.env.NEXT_PUBLIC_HTTP_SERVER}/labs/lab6/todos`;
+const LAB6_API = `${process.env.NEXT_PUBLIC_HTTP_SERVER}/labs/lab6`;
+const TODOS_API = `${LAB6_API}/todos`;
+
+export const getConnection = async () => {
+    const { data } = await axios.get(`${LAB6_API}/status`);
+    return data;
+}
 
 export const getAllTodos =  async () => {
     const { data } = await axios.get(TODOS_API);
