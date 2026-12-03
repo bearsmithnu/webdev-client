@@ -146,7 +146,7 @@ export const updateModule = async (module: CourseModule) => {
 };
 
 export const enrollIntoCourse = async (userId: string, courseId: string) => {
-  const { status } = await axiosWithCredentials.put(`${USERS_API}/${userId}/courses/${courseId}`);
+  const { status } = await axiosWithCredentials.post(`${USERS_API}/${userId}/courses/${courseId}`);
   return status;
 };
 

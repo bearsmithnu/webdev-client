@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { FaUserCircle, FaPencilAlt, FaCheckCircle } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 import * as client from "../../../account/client";
+import { useAccountContext } from "../../../account/AccountContext";
 
 export default function PeopleDetails({
     uid,
@@ -11,6 +12,8 @@ export default function PeopleDetails({
     uid: string | null;
     onClose: () => void;
 }) {
+    
+    const {currentUser, setCurrentUser} = useAccountContext();
     const [user, setUser] = useState<any>({});
 
     const fetchUser = async () => {
@@ -21,6 +24,9 @@ export default function PeopleDetails({
 
     const deleteUser = async (uid: string) => {
         await client.deleteUser(uid);
+        if (uid === currentUser?._id) {
+            setCurrentUser(null);
+        }
         onClose();
     };
 
@@ -30,6 +36,7 @@ export default function PeopleDetails({
     const [editing, setEditing] = useState(false);
 
     const saveUser = async () => {
+        console.log("wtf");
         const [firstName, lastName] = name.split(" ");
         const updatedUser = { ...user, firstName, lastName, email: email ?? user.email, role: role ?? user.role };
         await client.updateUser(updatedUser);
