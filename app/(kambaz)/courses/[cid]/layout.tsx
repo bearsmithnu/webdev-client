@@ -37,7 +37,7 @@ export default function CoursesLayout({
         <span> ({course?.number})</span>
       </h2>
       <hr className="my-3" />
-      <div className="flex gap-4">
+      <div className="flex gap-10">
         {showCourseNav ? (
           <div className="hidden w-[140px] shrink-0 md:block">
             <CourseNavigation cid={cid + ""} />

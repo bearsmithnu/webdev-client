@@ -9,7 +9,10 @@ export default function Breadcrumb({
 }) {
   const pathname = usePathname() ?? "";
   const section = pathname.split("/").pop() ?? "";
-  const label = section === "table" ? "People" : section.charAt(0).toUpperCase() + section.slice(1);
+  let label = section === "table" ? "People" : section.charAt(0).toUpperCase() + section.slice(1);
+  if (pathname.includes("pazza")) {
+    label = "Pazza";
+  }
   return (
     <span>
       {course?.name} &gt; {label}
