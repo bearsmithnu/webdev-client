@@ -8,21 +8,25 @@ import PostPreview from "./PostPreview";
 import { usePazzaContext } from "./PazzaContext";
 
 export default function PostsSidebar() {
+
     const { cid } = useParams();
     const [expanded, setExpanded] = useState(true);
-    const [query, setQuery] = useState<string>("");
-    const [posts, setPosts] = useState<any[]>([]);
-    const { selectedFolder } = usePazzaContext();
+    const { posts, setPosts, selectedFolder } = usePazzaContext();
 
-    
     const getPosts = async () => {
-        const data = await client.getPosts({ cid: cid + "", folder: selectedFolder});
+        const data = await client.getPosts({ cid: cid + "", folder: selectedFolder });
         setPosts(data);
+        setVisiblePosts(data);
     }
 
-    // TODO ADD QUERYING ----------------------------------------------------
+    const [visiblePosts, setVisiblePosts] = useState<any[]>([]);
+
+    const onFilter = (q: string) => {
+        setVisiblePosts(visiblePosts.filter((p) => p.title.includes(q) || p.body.includes(q)))
+    }
 
     useEffect(() => { getPosts(); }, [selectedFolder]);
+
     return (
         <div className={`relative left-0 bg-gray-200 h-full overflow-auto ${expanded ? "basis-4/10" : "basis-1/20"}`}>
             <ul className="w-full h-10 m-0 p-0 border-b-1 border-gray-300 flex flex-row gap-2 justify-start items-center list-none">
@@ -35,7 +39,7 @@ export default function PostsSidebar() {
                 </li>
                 {expanded && <SideBarHeading />}
             </ul>
-            {expanded && <SideBarPosts query={query} setQuery={setQuery} onSubmit={getPosts} posts={posts} />}
+            {expanded && <SideBarPosts onFilter={onFilter} onBackup={() => setVisiblePosts(posts)} posts={visiblePosts} />}
         </div>
     );
 }
@@ -61,37 +65,41 @@ function SideBarHeading() {
 
 function SideBarPosts({
     posts,
-    query,
-    setQuery,
-    onSubmit
+    onFilter,
+    onBackup
 }:
     {
         posts: any[];
-        query: string;
-        setQuery: (s: string) => void;
-        onSubmit: () => void
+        onFilter: (s: string) => void;
+        onBackup: () => void;
     }) {
-        const path = usePathname();
-        const router = useRouter();
+    const path = usePathname();
+    const router = useRouter();
+
+    const [query, setQuery] = useState("");
 
     return (
         <>
             <div className="bg-gray-400 h-15 w-full flex flex-row grow-1 items-stretch py-2 px-3 gap-3">
-                <button className="border-none rounded-md bg-cyan-600 text-white px-3 py-1 text-md font-semibold" 
-                onClick={() => router.push(`${path}?create=true`)}
+                <button className="shrink-0 border-none rounded-md bg-cyan-600 hover:bg-cyan-700 text-white px-3 py-1 text-md font-semibold overflow-hidden text-nowrap text-ellipsis"
+                    onClick={() => router.push(`${path}?create=true`)}
                 >
                     <FaFile />  New Post
                 </button>
                 <input type="text"
-                    className={`border rounded-md border-gray-50 px-2 grow text-md bg-gray-50`}
+                    className={`grow border rounded-md border-gray-50 px-2 text-md bg-gray-50`}
                     placeholder="Search or add a post..."
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && onSubmit()}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        onFilter(e.target.value);
+                    }}
+                    onKeyDown={(e) => e.key === "Backspace" && onBackup()
+                    }
                 />
             </div>
 
-            <div className="flex flex-col">
+            <div className="flex flex-col overflow-scroll">
                 {posts.map((p) => <PostPreview key={p._id} post={p} />)}
             </div>
 

@@ -2,40 +2,57 @@
 import Link from "next/link";
 import { useAccountContext } from "../../../account/AccountContext";
 import { useParams, usePathname } from "next/navigation";
-import { useState } from "react";
 import { LuSquareUserRound } from "react-icons/lu";
+import { usePazzaContext } from "./PazzaContext";
 
 export default function PazzaNav() {
     const { cid } = useParams();
     const path = usePathname();
     const pazzaHome = `/courses/${cid}/pazza`;
     const { currentUser } = useAccountContext();
+    const { instructorView } = usePazzaContext();
 
-    const [navItems, setNavItems] = useState<any[]>([
-        { title: "" + cid,},
-        { title: "Q & A", 
-            href: pazzaHome},
-        { title: "Resources" },
-        { title: "Statistics" },
-        { title: "Manage Class", 
-            href: `${pazzaHome}/manage` },
-        { title: "" + currentUser?.firstName + " " + currentUser?.lastName, 
-            image: <LuSquareUserRound className="relative top-1" /> }
-    ]);
+    const navStyles = "hidden md:block border-none m-2 text-white font-semibold text-xl bg-transparent justify-self-center rounded-sm px-3 py-2 hover:bg-cyan-700";
 
     return (
-        <nav className="relative top-0 h-16 bg-cyan-600 flex place-items-center gap-0">
-            <h4 className="h-full basis-3/10 flex justify-items-start items-center text-3xl font-semibold text-white ps-5">Pazza</h4>
-            <div className="basis-7/10 flex justify-between list-none me-5">
-                {navItems.map((i, index) => <Link
-                    key={"nav" + index}
-                    className={`block text-white place-self-center font-semibold sm:text-md md:text-lg lg:text-xl hover:bg-cyan-500 ${path === i.href ? "underline" : "no-underline"}`}
-                    href={i.href ?? pazzaHome}
+        <nav className="relative top-0 h-16 shrink-0 bg-cyan-600 flex justify-items-center items-stretch gap-0 overflow-hidden text-nowrap">
+            <h4 className="basis-4/10 place-self-center text-3xl font-semibold text-white ps-5">Pazza</h4>
+            <div className="flex justify-between list-none w-full">
+                <button type="button"
+                    className={navStyles}
                 >
-                    {i.image}
-                    {" "}
-                    {i.title}
-                </Link>)}
+                    {cid}
+                </button>
+                <Link
+                    href={pazzaHome}
+                    className={`${navStyles} ${path === pazzaHome ? "underline" : "no-underline"}`}
+                >
+                    Q & A
+                </Link>
+                <button type="button"
+                    className={navStyles}
+                >
+                    Resources
+                </button>
+                <button type="button"
+                    className={navStyles}
+                >
+                    Statistics
+                </button>
+                {instructorView && 
+                <Link
+                    href={pazzaHome + "/manage"}
+                    className={`${navStyles} ${path === pazzaHome + "/manage" ? "underline" : "no-underline"}`}
+                >
+                    Manage Class
+                </Link>
+                 }
+
+            </div>
+            <div className="basis-3/10 max-w-3/10 flex justify-end">
+                <button type="button" className={`${navStyles} text-nowrap overflow-hidden text-ellipsis`}>
+                    <LuSquareUserRound className="inline"/> {currentUser?.firstName + " " + currentUser?.lastName}
+                </button>
             </div>
 
         </nav>

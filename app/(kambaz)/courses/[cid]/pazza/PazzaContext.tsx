@@ -2,31 +2,24 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 type PazzaContextVaue = {
+  posts: any[],
+  setPosts: (posts: any[]) => void;
   folders: any[],
   setFolders: (folders: any[]) => void;
   selectedFolder: string | null,
   setSelectedFolder: (folder: string | null) => void;
-  instructors: any[];
-  setInstructors: (instructors: any[]) => void;
-  students: any[];
-  setStudents: (students: any[]) => void;
+  enrolled: any[];
+  setEnrolled: (enrolled: any[]) => void;
+  instructorView: boolean;
+  setInstructorView: (is: boolean) => void;
 };
 
 const PazzaContext = createContext<PazzaContextVaue | null>(null);
 
-export function PazzaProvider({ children }: { children: ReactNode }) {
-  const [folders, setFolders] = useState<any[]>([]);
-  const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
-  const [instructors, setInstructors] = useState<any[]>([]);
-  const [students, setStudents] = useState<any[]>([]);
+export function PazzaProvider({ context, children }: { context: any; children: ReactNode }) {
 
   return (
-    <PazzaContext.Provider value={{
-      folders, setFolders,
-      selectedFolder, setSelectedFolder,
-      instructors, setInstructors,
-      students, setStudents
-    }}>
+    <PazzaContext.Provider value={context}>
       {children}
     </PazzaContext.Provider>
   );
@@ -35,7 +28,7 @@ export function PazzaProvider({ children }: { children: ReactNode }) {
 export function usePazzaContext() {
   const value = useContext(PazzaContext);
   if (!value) {
-    throw new Error("useFolderContext must be used inside FolderProvider");
+    throw new Error("usePazzaContext must be used inside PazzaProvider");
   }
   return value;
 }

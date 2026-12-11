@@ -10,13 +10,14 @@ import StarterKit from '@tiptap/starter-kit';
 import { useRouter } from "next/navigation";
 import { useAccountContext } from "@/app/(kambaz)/account/AccountContext";
 import { usePazzaContext } from "./PazzaContext";
+import Link from "next/link";
 
-export default function PostCreator() {
+export default function PostCreator({ editId }: { editId: any }) {
     const { cid } = useParams();
     const pathname = usePathname();
     const router = useRouter();
     const { currentUser } = useAccountContext();
-    const { folders, students, instructors } = usePazzaContext();
+    const { folders, enrolled, instructorView } = usePazzaContext();
 
     // Only logged-in users can create posts.
     if (!currentUser) {
@@ -24,12 +25,15 @@ export default function PostCreator() {
     }
 
     const [isQuestion, setIsQuestion] = useState(true);
+    const [visibility, setVisibility] = useState("ALL");
     const [showVisibleTo, setShowVisibleTo] = useState(false);
     const [visibleTo, setVisibleTo] = useState<any[]>([]);
     const [postFolders, setPostFolders] = useState<client.Folder[]>([]);
     const [title, setTitle] = useState("");
     const [showError, setShowError] = useState(false);
 
+    // Create the editor and make it watch for changes to the startingcontent so we can insert editor text.
+    const [startingContent, setStartingContent] = useState("");
     const rteEditor = useEditor({
         extensions: [
             StarterKit,
@@ -37,43 +41,70 @@ export default function PostCreator() {
                 types: ['heading', 'paragraph'],
             }),
             Highlight,
-        ]
-    });
-
-    const initialize = async () => {
-        setPostFolders(folders.map((f: any) => ({ ...f, selected: false })));
-        const studentData = students.map((s) => ({ _id: s._id, role: "STUDENT", selected: false }));
-        const instructorData = instructors.map((i) => ({ _id: i._id, role: "INSTRUCTOR", selected: false }));
-        setVisibleTo([...studentData, ...instructorData]);
-    }
+        ],
+        content: startingContent
+    }, [startingContent]);
 
     const toggleSelectedFolders = (fid: string) => {
         setPostFolders(postFolders?.map((f) => (f._id === fid ? { ...f, selected: !f.selected } : f)))
     }
 
-    useEffect(() => { initialize(); }, [folders, students, instructors]);
-
     const submitPost = async () => {
-
-        const newPostVisible = showVisibleTo ? visibleTo.filter((u) => u.selected).map((u) => u._id) : visibleTo.map((u) => u._id);
+        const newPostVisibility = showVisibleTo ? visibleTo.filter((u) => u.selected).map((u) => u._id) : visibleTo.map((u) => u._id);
         const newPostFolders = postFolders.filter((f) => f.selected).map((f) => f._id);
 
+        // Error if required fields are missing.
         if ((!title) || newPostFolders.length === 0) {
             setShowError(true);
             return;
         }
 
-        const newPost = { course: cid + "", title: title, 
-            body: rteEditor.getHTML(), 
-            user: currentUser?._id + "", visibleTo: newPostVisible, folder: newPostFolders };
-        const postId = await client.createPost(cid + "", newPost);
-        // After creating a post, view it.
-        redirect(`${pathname}?post=${postId}`);
+        let newPost: any = {
+            course: cid + "",
+            title: title,
+            body: rteEditor.getHTML(),
+            user: currentUser?._id + "",
+            type: isQuestion ? "QUESTION" : "NOTE",
+            visibility: visibility,
+            folders: newPostFolders
+        };
+        if (showVisibleTo) {
+            newPost = { ...newPost, select: newPostVisibility };
+        }
+
+        // Create or update the post, then view it.
+        if (editId) {
+            await client.editPost(editId, newPost);
+            redirect(`${pathname}?post=${editId}`);
+        } else {
+            const postId = await client.createPost(cid + "", newPost);
+            // After creating a post, view it.
+            redirect(`${pathname}?post=${postId}`);
+        }
     }
 
     const cancel = () => {
         router.push(`${pathname}`);
     }
+
+    const initialize = async () => {
+        // Start out with none of the folders or students selected.
+        setPostFolders(folders.map((f: any) => ({ ...f, selected: false })));
+        const selectedData = enrolled.map((i) => ({ ...i, selected: false }));
+        setVisibleTo(selectedData);
+
+        // If we're editing a post, fill in all its initial values.
+        if (editId) {
+            const startValues = await client.getPostById(editId);
+            setIsQuestion(startValues.type === "QUESTION");
+            setPostFolders(folders.map((f: any) => startValues.folders.includes(f._id) ? { ...f, selected: true } : f));
+            setTitle(startValues.title);
+            setStartingContent(startValues.body);
+        }
+    }
+
+    useEffect(() => { initialize(); }, [folders, enrolled]);
+
 
     return (
         <form className="relative w-full h-full bg-gray-200">
@@ -99,24 +130,20 @@ export default function PostCreator() {
 
             <div className="relative top-0 h-1/10 flex flex-row my-0 justify-center items-center gap-3">
                 <h6 className="text-gray-600 font-semibold text-lg">Post to*</h6>
-                <label onClick={() => setShowVisibleTo(false)}>
+                <label onClick={() => { setShowVisibleTo(false); setVisibility("ALL"); }}>
                     <input type="radio" name="postTo" id="toClass" defaultChecked={true} />
                     Entire class
                 </label>
-                <label onClick={() => { setShowVisibleTo(true); }}>
+                <label onClick={() => { setShowVisibleTo(true); setVisibility("SELECT"); }}>
                     <input type="radio" name="postTo" id="toIndivs" />
                     Individual students/instructors
                 </label>
             </div>
             {showVisibleTo && <div className="relative top-0  flex justify-center items-center py-2">
                 <select defaultValue="NONE" className=" w-2/10 overflow-scroll">
-                    <option value="NONE" className="bg-gray-50 hover:bg-gray-100">Select one or more names</option>
-                    {visibleTo?.map((mem: { _id: string, selected: boolean, name: string }) => mem &&
-                        <option id={mem._id}
-                            className="bg-gray-50 hover:bg-gray-100"
-                            onClick={() => setVisibleTo(visibleTo.map((m) => m._id === mem._id ? { ...mem, selected: true } : m))}>
-                            {mem.name}
-                        </option>)}
+                    <option value={"NONE"}>Select one or more names</option>
+                    <option value={"INSTRUCTORS"} className="w-full bg-gray-50 hover:bg-gray-100" onClick={() => setVisibility("INSTRUCTORS")}>
+                        Instructors</option>
                 </select>
             </div>}
 
@@ -131,6 +158,7 @@ export default function PostCreator() {
                                 {f.title}
                             </button>)}
                     </div>
+                    {instructorView && <Link href={`${pathname}/manage`} className="block font-medium text-sm text-cyan-600">Manage and reorder folders</Link>}
                 </label>
             </div>
 

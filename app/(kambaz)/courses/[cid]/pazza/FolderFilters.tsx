@@ -16,7 +16,7 @@ export default function FolderFilters() {
 
     return (
         <div className="relative top-0 h-15 bg-gray-200 border border-gray-300 flex flex-row justify-start gap-3 px-3 items-stretch">
-            {folders.map((fold) =>
+            {folders?.map((fold) =>
                 <div key={fold._id}
                     className={`self-center p-1 cursor-pointer ${selectedFolder === fold._id ?
                         "bg-gray-700 border rounded border-gray-700 text-white" : "bg-none text-gray-800"}`}
