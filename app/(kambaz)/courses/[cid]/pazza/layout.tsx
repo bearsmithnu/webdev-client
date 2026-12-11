@@ -16,7 +16,7 @@ export default function PazzaWrapper({ children }: { children: ReactNode }) {
     const [instructorView, setInstructorView] = useState(false);
     
     const setContext = async () => {
-            const postData = await client.getPosts({ cid: cid + "", folder: null });
+            const postData = await client.getPosts(cid + "");
             setPosts(postData);
     
             const folderData = await client.getCourseFolders(cid + "");

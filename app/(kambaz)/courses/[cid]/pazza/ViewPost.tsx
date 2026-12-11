@@ -5,11 +5,12 @@ import parse from 'html-react-parser';
 import { useEffect } from "react";
 import { usePazzaContext } from "./PazzaContext";
 import { useAccountContext } from "../../../account/AccountContext";
-import { usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { Answers, FollowUps } from "./Discussion";
 
 export default function ViewPost(
     { pid }: { pid: string }) {
+    const { cid } = useParams();
     const { currentUser } = useAccountContext();
     const router = useRouter();
     const path = usePathname();
@@ -53,6 +54,7 @@ export default function ViewPost(
     const onDelete = async () => {
         if (await client.deletePost(pid)) {
             setPosts(posts.filter((p) => p._id !== pid));
+            router.push(`/courses/${cid}/pazza`);
         }
     }
 
@@ -93,12 +95,12 @@ export default function ViewPost(
                     Edit
                 </button>
                 {(instructorView || currentUser?._id === post.user) &&
-                        <select className="py-1 border-none" value={"ACTIONS"} onChange={() => { }}>
-                            <option value="ACTIONS">Actions</option>
-                            <option value="EDIT" onClick={() => {router.push(`${path}?post=${pid}&create=true`); }}>Edit</option>
-                            <option value="DELETE" onClick={onDelete}>Delete</option>
-                        </select>
-                    }
+                    <select className="py-1 border-none" value={"ACTIONS"} onChange={() => { }}>
+                        <option value="ACTIONS">Actions</option>
+                        <option value="EDIT" onClick={() => { router.push(`${path}?post=${pid}&create=true`); }}>Edit</option>
+                        <option value="DELETE" onClick={onDelete}>Delete</option>
+                    </select>
+                }
             </div>}
 
             {post?.type === "QUESTION" &&

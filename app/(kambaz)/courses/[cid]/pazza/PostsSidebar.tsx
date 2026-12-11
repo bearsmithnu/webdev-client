@@ -1,6 +1,5 @@
 "use client";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
-import * as client from "./client";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GoTriangleRight, GoTriangleLeft } from "react-icons/go";
 import { FaFile } from "react-icons/fa";
@@ -9,23 +8,21 @@ import { usePazzaContext } from "./PazzaContext";
 
 export default function PostsSidebar() {
 
-    const { cid } = useParams();
     const [expanded, setExpanded] = useState(true);
-    const { posts, setPosts, selectedFolder } = usePazzaContext();
+    const { posts, selectedFolder } = usePazzaContext();
+    const [visiblePosts, setVisiblePosts] = useState<any[]>([]);
 
     const getPosts = async () => {
-        const data = await client.getPosts({ cid: cid + "", folder: selectedFolder });
-        setPosts(data);
+        const data = selectedFolder ? posts.filter((p) => p.folders.includes(selectedFolder)) : posts;
         setVisiblePosts(data);
     }
 
-    const [visiblePosts, setVisiblePosts] = useState<any[]>([]);
 
     const onFilter = (q: string) => {
         setVisiblePosts(visiblePosts.filter((p) => p.title.includes(q) || p.body.includes(q)))
     }
 
-    useEffect(() => { getPosts(); }, [selectedFolder]);
+    useEffect(() => { getPosts(); }, [selectedFolder, posts]);
 
     return (
         <div className={`relative left-0 bg-gray-200 h-full overflow-auto ${expanded ? "basis-4/10" : "basis-1/20"}`}>

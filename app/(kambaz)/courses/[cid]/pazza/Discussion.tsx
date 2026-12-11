@@ -59,7 +59,7 @@ export function Answers({ pid }: { pid: string }) {
                     </div>
                     <AnswerViewer a={studentAnswer} onDelete={() => deleteAnswer(studentAnswer)} /> </>
                 :
-                currentUser?.role == "STUDENT" && <>
+                (currentUser?.role == "STUDENT" || currentUser?.role == "USER") && <>
                     <div className="relative w-full py-4 font-semibold text-xl">
                         <span className="bg-green-300 py-1 px-3 mx-3 text-white rounded-sm">S</span>
                         Students' Answer

@@ -17,7 +17,7 @@ export default function PostCreator({ editId }: { editId: any }) {
     const pathname = usePathname();
     const router = useRouter();
     const { currentUser } = useAccountContext();
-    const { folders, enrolled, instructorView } = usePazzaContext();
+    const { folders, setSelectedFolder, enrolled, instructorView } = usePazzaContext();
 
     // Only logged-in users can create posts.
     if (!currentUser) {
@@ -27,7 +27,7 @@ export default function PostCreator({ editId }: { editId: any }) {
     const [isQuestion, setIsQuestion] = useState(true);
     const [visibility, setVisibility] = useState("ALL");
     const [showVisibleTo, setShowVisibleTo] = useState(false);
-    const [visibleTo, setVisibleTo] = useState<any[]>([]);
+    const [selectUsers, setSelectUsers] = useState<any[]>([]);
     const [postFolders, setPostFolders] = useState<client.Folder[]>([]);
     const [title, setTitle] = useState("");
     const [showError, setShowError] = useState(false);
@@ -45,12 +45,20 @@ export default function PostCreator({ editId }: { editId: any }) {
         content: startingContent
     }, [startingContent]);
 
-    const toggleSelectedFolders = (fid: string) => {
-        setPostFolders(postFolders?.map((f) => (f._id === fid ? { ...f, selected: !f.selected } : f)))
+    const toggleSelection = (uid: string) => {
+        setSelectUsers(selectUsers.map((u) => u._id === uid ? { ...u, selected: !u.selected } : u));
+    }
+
+    const clearSelection = () => {
+        setSelectUsers(selectUsers.map((u) => ({ ...u, selected: false })));
+    }
+
+    const toggleFolders = (fid: string) => {
+        setPostFolders(postFolders.map((f) => (f._id === fid ? { ...f, selected: !f.selected } : f)))
     }
 
     const submitPost = async () => {
-        const newPostVisibility = showVisibleTo ? visibleTo.filter((u) => u.selected).map((u) => u._id) : visibleTo.map((u) => u._id);
+        const newPostSelection = selectUsers.filter((u) => u.selected).map((u) => u._id);
         const newPostFolders = postFolders.filter((f) => f.selected).map((f) => f._id);
 
         // Error if required fields are missing.
@@ -66,20 +74,22 @@ export default function PostCreator({ editId }: { editId: any }) {
             user: currentUser?._id + "",
             type: isQuestion ? "QUESTION" : "NOTE",
             visibility: visibility,
+            select: newPostSelection,
             folders: newPostFolders
         };
         if (showVisibleTo) {
-            newPost = { ...newPost, select: newPostVisibility };
+            newPost = { ...newPost, select: newPostSelection };
         }
 
         // Create or update the post, then view it.
         if (editId) {
             await client.editPost(editId, newPost);
-            redirect(`${pathname}?post=${editId}`);
+            
+            router.push(`${pathname}?post=${editId}`);
         } else {
             const postId = await client.createPost(cid + "", newPost);
             // After creating a post, view it.
-            redirect(`${pathname}?post=${postId}`);
+            router.push(`${pathname}?post=${postId}`);
         }
     }
 
@@ -88,30 +98,32 @@ export default function PostCreator({ editId }: { editId: any }) {
     }
 
     const initialize = async () => {
-        // Start out with none of the folders or students selected.
-        setPostFolders(folders.map((f: any) => ({ ...f, selected: false })));
-        const selectedData = enrolled.map((i) => ({ ...i, selected: false }));
-        setVisibleTo(selectedData);
-
+        setSelectedFolder(null);
         // If we're editing a post, fill in all its initial values.
         if (editId) {
             const startValues = await client.getPostById(editId);
             setIsQuestion(startValues.type === "QUESTION");
+            setVisibility(startValues.visibility);
             setPostFolders(folders.map((f: any) => startValues.folders.includes(f._id) ? { ...f, selected: true } : f));
+            setSelectUsers(enrolled.map((e) => startValues.select.includes(e._id) ? { ...e, selected: true } : e))
             setTitle(startValues.title);
             setStartingContent(startValues.body);
+        }
+        else {
+            // Otherwise, start out with none of the folders or students selected.
+            setPostFolders(folders.map((f) => ({ ...f, selected: false })));
+            setSelectUsers(enrolled.map((i) => ({ ...i, selected: false })));
         }
     }
 
     useEffect(() => { initialize(); }, [folders, enrolled]);
-
 
     return (
         <form className="relative w-full h-full bg-gray-200">
             <div className="h-15/100 bg-gray-50 flex flex-row p-2 justify-center items-stretch gap-4">
                 <h6 className="text-gray-600 font-semibold text-lg p-0 m-0 place-self-center">Post Type*</h6>
                 <label className="rounded-md py-4 px-3 flex flex-row" onClick={() => setIsQuestion(true)}>
-                    <input type="radio" name="postType" id="postQuestion" className="place-self-start" defaultChecked={true} />
+                    <input type="radio" name="postType" id="postQuestion" className="place-self-start" defaultChecked={false} />
                     <div>
                         <span className="font-semibold">Question</span>
                         <br />
@@ -119,7 +131,7 @@ export default function PostCreator({ editId }: { editId: any }) {
                     </div>
                 </label>
                 <label className="rounded-md py-4 px-3 flex flex-row" onClick={() => setIsQuestion(false)}>
-                    <input type="radio" name="postType" id="postNote" className="place-self-start" />
+                    <input type="radio" name="postType" id="postNote" className="place-self-start" defaultChecked={false} />
                     <div>
                         <span className="font-semibold">Note</span>
                         <br />
@@ -130,23 +142,31 @@ export default function PostCreator({ editId }: { editId: any }) {
 
             <div className="relative top-0 h-1/10 flex flex-row my-0 justify-center items-center gap-3">
                 <h6 className="text-gray-600 font-semibold text-lg">Post to*</h6>
-                <label onClick={() => { setShowVisibleTo(false); setVisibility("ALL"); }}>
-                    <input type="radio" name="postTo" id="toClass" defaultChecked={true} />
+                <label onClick={() => { setShowVisibleTo(false); setVisibility("ALL"); clearSelection(); }}>
+                    <input type="radio" name="postTo" id="toClass" defaultChecked={false} />
                     Entire class
                 </label>
                 <label onClick={() => { setShowVisibleTo(true); setVisibility("SELECT"); }}>
-                    <input type="radio" name="postTo" id="toIndivs" />
+                    <input type="radio" name="postTo" id="toIndivs" defaultChecked={false} />
                     Individual students/instructors
                 </label>
             </div>
             {showVisibleTo && <div className="relative top-0  flex justify-center items-center py-2">
-                <select defaultValue="NONE" className=" w-2/10 overflow-scroll">
-                    <option value={"NONE"}>Select one or more names</option>
-                    <option value={"INSTRUCTORS"} className="w-full bg-gray-50 hover:bg-gray-100" onClick={() => setVisibility("INSTRUCTORS")}>
-                        Instructors</option>
-                </select>
-            </div>}
+                <div className={`${visibility === "ALL" ? "hidden " : "block "}`}>
+                    <label
+                        className="block hover:bg-gray-300"
+                        onClick={() => visibility === "INSTRUCTORS" ? setVisibility("SELECT") : setVisibility("INSTRUCTORS")}>
+                        <input type="checkbox" />
+                        All instructors
+                    </label>
+                    {enrolled.map((e) =>
+                        <label className="block hover:bg-gray-300">
+                            <input type="checkbox" defaultChecked={false} onClick={() => toggleSelection(e._id)} />
+                            {e.name}
+                        </label>)}
+                </div>
 
+            </div>}
             <div className="w-full py-2 m-0 flex justify-center">
                 <label className="text-gray-600 font-semibold text-lg px-3">
                     Select folder(s)*
@@ -154,7 +174,7 @@ export default function PostCreator({ editId }: { editId: any }) {
                         {postFolders.map((f: client.Folder) =>
                             <button type="button" id={f._id}
                                 className={`folder px-2 py-1 border border-cyan-500 rounded-sm bg-cyan-500 text-white text-sm ${f.selected && "bg-cyan-600 border-cyan-600"}`}
-                                onClick={() => toggleSelectedFolders(f._id)}>
+                                onClick={() => toggleFolders(f._id)}>
                                 {f.title}
                             </button>)}
                     </div>

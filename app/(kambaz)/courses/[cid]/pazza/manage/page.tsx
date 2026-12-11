@@ -34,12 +34,14 @@ export default function ManageClass() {
     const addFolder = async () => {
         const folderResponse = await client.addFolder(cid + "", newFolder);
         setFolderChecklist([...folderChecklist, { ...folderResponse, selected: false }]);
+        setFolders([...folders, folderResponse]);
         setNewFolder("");
     }
 
     const editFolder = async () => {
         const editedFolder = await client.editFolder(editing);
-        setFolderChecklist(folderChecklist.map((f) => f._id === editedFolder._id ? {...editedFolder, selected: false} : f))
+        setFolderChecklist(folderChecklist.map((f) => f._id === editedFolder._id ? {...editedFolder, selected: false} : f));
+        setFolders(folderChecklist.map((f) => f._id === editedFolder._id ? editedFolder : f));
         setEditing(null);
     }
 

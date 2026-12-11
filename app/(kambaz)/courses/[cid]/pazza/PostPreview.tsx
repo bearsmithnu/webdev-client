@@ -29,10 +29,6 @@ export default function PostPreview({ post }: { post: any }) {
             </div>
             <div className="col-span-2 font-medium text-gray-500 justify-self-end">{thisPost?.posted?.split("T")[1].split(".")[0]}</div>
             <div className="col-span-3 font-medium text-gray-800 place-self-start text-sm overflow-hidden">{parse(` ${thisPost?.body}`)}</div>
-            <div className="col-span-2 justify-self-end">{
-                // TODO maybe delete
-                //<BiSolidInfoSquare className="text-orange-400" />
-            }</div>
         </div>
     )
 }

@@ -28,9 +28,8 @@ export async function getCourseUsers(cid: string) {
     return data;
 }
 
-export async function getPosts(ctxt: { cid: string, folder: string | null }) {
-    let path = ctxt.folder ? `${HTTP_SERVER}/pazza/folders/${ctxt.folder}` : `${HTTP_SERVER}/pazza/course/${ctxt.cid}`;
-    const { data } = await axiosWithCredentials.get(path);
+export async function getPosts( cid: string) {
+    const { data } = await axiosWithCredentials.get(`${HTTP_SERVER}/pazza/course/${cid}`);
     return data;
 }
 
@@ -49,7 +48,7 @@ export async function createPost(cid: string, post: { course: string, title: str
 
 export async function deletePost(pid: string) {
     const { data } = await axiosWithCredentials.delete(`${HTTP_SERVER}/pazza/post/${pid}`);
-    return data.deletedCount === 1;
+    return {data};
 }
 
 export async function editPost(pid: string, post: any) {
@@ -119,12 +118,12 @@ export async function getDiscussionReplies(did: string) {
 
 export async function addDiscussion(pid: string, discussion: any) {
     const { data } = await axiosWithCredentials.post(`${HTTP_SERVER}/pazza/post/${pid}/discussion`, { body: discussion });
-    return data;
+    return  {...(data._doc), replies: []};
 }
 
 export async function postReply(did: string, reply: any) {
     const { data } = await axiosWithCredentials.post(`${HTTP_SERVER}/pazza/discussion/${did}`, reply);
-    return data;
+    return  {...(data._doc), replies: []};
 }
 
 export async function deleteDiscussion(did: string) {
