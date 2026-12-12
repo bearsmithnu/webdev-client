@@ -168,7 +168,7 @@ function AnswerViewer({ a, onDelete }: { a: any; onDelete: () => void }) {
                         </select>
                     }
 
-                    <span className="float-right">Updated at {answerTs[1]} on {answerTs[0]} by {answer.name}</span>
+                    <span className="float-right">Updated at {answerTs[1]} on {answerTs[0]} by {answer.username}</span>
                     <div className="clear-both" />
                 </div>}
         </>
@@ -223,7 +223,6 @@ function AddResponse({ onSubmit, placeholderText }: { onSubmit: (data: any) => v
 
 export function FollowUps(
     { pid }: { pid: string }) {
-    const { currentUser } = useAccountContext();
     const [discussion, setDiscussion] = useState<any[]>([]);
 
     const getFollowUps = async () => {
@@ -271,7 +270,7 @@ function Discussion({ followUp, onDelete }: { followUp: any; onDelete: () => voi
 
     const initialize = () => {
         const userName = enrolled?.find((e) => e._id === followUp.user)?.name;
-        setD({ ...followUp, user: userName, replies: followUp.replies ?? [] });
+        setD({ ...followUp, username: userName, replies: followUp.replies ?? [] });
         setResolved(followUp.resolved);
     }
 
@@ -345,7 +344,7 @@ function Discussion({ followUp, onDelete }: { followUp: any; onDelete: () => voi
                     </>
                     :
                     <>
-                        <span className="font-semibold text-lg">{d.user}</span> <span className="mx-4 text-gray-400">{d.posted}</span>
+                        <span className="font-semibold text-lg">{d.username}</span> <span className="mx-4 text-gray-400">{d.posted}</span>
                         <div className="ps-2 pt-2 clear-both">{parse(` ${d.body}`)}</div>
                     </>}
 
@@ -383,7 +382,7 @@ function Reply({ r, onDelete }: { r: any; onDelete: () => void }) {
     const initialize = async () => {
         const replies = await client.getDiscussionReplies(r._id);
         const userName = enrolled?.find((e) => e._id === r.user)?.name;
-        setReply({ ...r, user: userName, replies: replies });
+        setReply({ ...r, username: userName, replies: replies });
     }
 
     const rteEditor = useEditor({
@@ -432,7 +431,7 @@ function Reply({ r, onDelete }: { r: any; onDelete: () => void }) {
                 </>
                 :
                 <>
-                    <span className="font-semibold text-lg">{reply.user}</span> <span className="mx-4 text-gray-400">{reply.posted}</span>
+                    <span className="font-semibold text-lg">{reply.username}</span> <span className="mx-4 text-gray-400">{reply.posted}</span>
                     <div className="ps-2 pt-2 clear-both">{parse(` ${reply.body}`)}</div>
                 </>}
 

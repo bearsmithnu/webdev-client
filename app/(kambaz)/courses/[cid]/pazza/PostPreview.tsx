@@ -15,20 +15,20 @@ export default function PostPreview({ post }: { post: any }) {
 
     return (
         <div className={
-            `w-full cursor-pointer border-1 border-transparent border-b-gray-300 border-e-gray-300 
-            h-25 py-2 ps-4 pe-2 text-gray-800 flex grid grid-cols-5 
+            `w-full relative cursor-pointer border-1 border-transparent border-b-gray-300 border-e-gray-300 
+            h-25 overflow-hidden py-2 ps-4 pe-2 text-gray-800 flex grid grid-cols-5 
             gap-1 justify-between 
             ${pid === thisPost?._id ? " bg-cyan-100" : " bg-gray-50"}
             ${(!thisPost?.seen) && " border-s-5 border-s-cyan-600"}
             `}
-            onClick={() => { setThisPost({...thisPost, seen: true}); router.push(`${pathname}?post=${thisPost?._id}`) }}>
+            onClick={() => {router.push(`${pathname}?post=${thisPost?._id}`); }}>
 
             <div className="col-span-3 font-semibold ">
                 {thisPost?.instructorPost && <span className="bg-gray-200 rounded-sm py-1 px-2 me-3"> <FaSquare className="text-orange-400 me-1" /> Instr</span>}
                 {thisPost?.title}
             </div>
             <div className="col-span-2 font-medium text-gray-500 justify-self-end">{thisPost?.posted?.split("T")[1].split(".")[0]}</div>
-            <div className="col-span-3 font-medium text-gray-800 place-self-start text-sm overflow-hidden">{parse(` ${thisPost?.body}`)}</div>
+            <div className="relative col-span-3 font-medium text-gray-800 place-self-start text-sm">{parse(` ${thisPost?.body}`)}</div>
         </div>
     )
 }

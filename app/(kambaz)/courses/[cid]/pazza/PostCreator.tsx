@@ -17,7 +17,7 @@ export default function PostCreator({ editId }: { editId: any }) {
     const pathname = usePathname();
     const router = useRouter();
     const { currentUser } = useAccountContext();
-    const { folders, setSelectedFolder, enrolled, instructorView } = usePazzaContext();
+    const { folders, setSelectedFolder, enrolled, instructorView, setContext } = usePazzaContext();
 
     // Only logged-in users can create posts.
     if (!currentUser) {
@@ -84,12 +84,13 @@ export default function PostCreator({ editId }: { editId: any }) {
         // Create or update the post, then view it.
         if (editId) {
             await client.editPost(editId, newPost);
-            
+            await setContext();
             router.push(`${pathname}?post=${editId}`);
         } else {
-            const postId = await client.createPost(cid + "", newPost);
+            const posted = await client.createPost(cid + "", newPost);
+            await setContext();
             // After creating a post, view it.
-            router.push(`${pathname}?post=${postId}`);
+            router.push(`${pathname}?post=${posted}`);
         }
     }
 
@@ -160,7 +161,7 @@ export default function PostCreator({ editId }: { editId: any }) {
                         All instructors
                     </label>
                     {enrolled.map((e) =>
-                        <label className="block hover:bg-gray-300">
+                        <label key={e._id} className="block hover:bg-gray-300">
                             <input type="checkbox" defaultChecked={false} onClick={() => toggleSelection(e._id)} />
                             {e.name}
                         </label>)}
@@ -171,8 +172,8 @@ export default function PostCreator({ editId }: { editId: any }) {
                 <label className="text-gray-600 font-semibold text-lg px-3">
                     Select folder(s)*
                     <div className="inline-flex flex-row gap-2 ms-2 my-1">
-                        {postFolders.map((f: client.Folder) =>
-                            <button type="button" id={f._id}
+                        {postFolders?.map((f: client.Folder) =>
+                            <button key={f._id} type="button" 
                                 className={`folder px-2 py-1 border border-cyan-500 rounded-sm bg-cyan-500 text-white text-sm ${f.selected && "bg-cyan-600 border-cyan-600"}`}
                                 onClick={() => toggleFolders(f._id)}>
                                 {f.title}

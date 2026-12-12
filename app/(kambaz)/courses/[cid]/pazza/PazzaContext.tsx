@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
 type PazzaContextVaue = {
   posts: any[],
@@ -12,6 +12,7 @@ type PazzaContextVaue = {
   setEnrolled: (enrolled: any[]) => void;
   instructorView: boolean;
   setInstructorView: (is: boolean) => void;
+  setContext: () => Promise<void>;
 };
 
 const PazzaContext = createContext<PazzaContextVaue | null>(null);

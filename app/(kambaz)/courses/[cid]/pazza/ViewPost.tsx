@@ -41,6 +41,11 @@ export default function ViewPost(
         // If this post was newly viewed, increment its number of views and decrement the number of unread posts in all the folders it's in.
         if ((await client.viewPost(pid)) === 1) {
             setPost({ ...thisPost, views: thisPost.views + 1, seen: true });
+            setPosts(posts.map((p) => p._id === thisPost._id 
+            ? 
+            { ...thisPost, views: thisPost.views + 1, seen: true }
+             : 
+             p));
             setFolders(
                 folders.map((f) =>
                     thisPost.folders.includes(f._id)
